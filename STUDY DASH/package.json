@@ -1,0 +1,8 @@
+{
+  "name": "studydash-ai-reviewer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "StudyDash runner game with an AI-powered reviewer generator",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Study Dash – BSIT SE - 1A</title>
+  <meta name="claude:viewport-fit-sides" content="cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;800&display=swap">
+  <link rel="stylesheet" href="style.css">
+  <!-- Import map so we can use bare 'three' specifiers -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <main class="wrap">
+    <header>
+      <h1>Study Dash</h1>
+      <p class="lede">Add your notes and run. Every question arrives as a gate of answers. The runner slows down so you can think, then you steer into the lane you think is right. Pick wrong and you crash. Collect gold coins to buy hints!</p>
+    </header>
+
+    <section id="setup" class="card" aria-label="Load your review material">
+      <div id="drop" class="drop">
+        <strong>Drop your files here</strong>
+        <small>.txt .md .csv .json .html .docx .pptx .pdf, as many as you like</small>
+        <button type="button" class="btn" id="browse">Choose files</button>
+        <input id="file" type="file" multiple hidden accept=".txt,.md,.markdown,.csv,.tsv,.json,.html,.htm,.docx,.pptx,.pdf,text/plain">
+      </div>
+      <ul id="chips" class="chips" aria-live="polite"></ul>
+
+      <section class="ai-panel" aria-labelledby="ai-title">
+        <div class="ai-heading">
+          <span class="ai-mark" aria-hidden="true">✦</span>
+          <div><h2 id="ai-title">Study Dash Reviewer</h2><p>Upload your notes and let it turn the material into a multiple-choice reviewer.</p></div>
+        </div>
+        <div class="ai-controls">
+          <label for="aiCount">Questions to generate</label>
+          <select id="aiCount">
+            <option value="10">10 questions</option>
+            <option value="20" selected>20 questions</option>
+            <option value="40">40 questions</option>
+            <option value="80">Up to 80 questions</option>
+          </select>
+          <button type="button" class="ai-go" id="aiGenerate">✦ Generate Reviewer</button>
+        </div>
+        <p id="aiStatus" class="ai-status" role="status" aria-live="polite">AI will examine the readable text from all uploaded files. Generation starts automatically after upload.</p>
+      </section>
+
+      <label class="lb" for="paste">Or paste notes</label>
+      <textarea id="paste" placeholder="Term: definition&#10;Q: question&#10;A: answer&#10;Or any ordinary sentences"></textarea>
+
+      <div class="opts">
+        <div class="seg" data-key="think">
+          <span class="cap" id="cap-think">Thinking time</span>
+          <div class="btns" role="group" aria-labelledby="cap-think">
+            <button type="button" data-v="quick">Quick</button>
+            <button type="button" data-v="normal">Normal</button>
+            <button type="button" data-v="relaxed">Relaxed</button>
+          </div>
+        </div>
+        <div class="seg" data-key="per">
+          <span class="cap" id="cap-per">Questions per run</span>
+          <div class="btns" role="group" aria-labelledby="cap-per">
+            <button type="button" data-v="10">10</button>
+            <button type="button" data-v="20">20</button>
+            <button type="button" data-v="all">All</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="ready">
+        <span id="count">Add a file or paste notes to begin.</span>
+        <button type="button" class="btn" id="sample">Use sample notes</button>
+      </div>
+      <button type="button" class="go" id="start" disabled>Start running</button>
+      <p class="hint">Keys: ← → change lane, ↑ jump, ↓ slide, 1-5 pick A-E. On a phone, swipe, or tap an answer to move to its lane. Press <strong>H</strong> to buy a hint (costs 3 coins).</p>
+      <details>
+        <summary>How questions are made</summary>
+        <p>StudyDash first extracts readable text from your files in the browser. It can make a basic local reviewer, and StudyDash AI can send that extracted text to OpenAI through the local server to create a more complete multiple-choice reviewer. AI generation requires your own API key and may incur API charges. Do not upload confidential material. Scanned/image-only PDFs may need OCR before their text can be used.</p>
+      </details>
+    </section>
+
+    <section id="stage" class="stage" hidden aria-label="Game">
+      <canvas id="cv" aria-label="Runner game. Use arrow keys or swipe."></canvas>
+      <div class="hud">
+        <div class="row">
+          <span class="pill" id="hq">Answered 0 / 0</span>
+          <span class="pill" id="hs">Streak 0</span>
+          <span class="pill" id="ha">Attempt 1</span>
+          <span class="pill" id="hcoins">🪙 0</span>
+          <button type="button" class="pill exit" id="quit">Files</button>
+        </div>
+        <div class="track"><i id="bar"></i></div>
+      </div>
+      <div id="qcard" class="qcard" hidden>
+        <div class="qmeta"><span id="qn"></span><span id="qhint"></span></div>
+        <p class="qtext" id="qtext"></p>
+        <div class="qopts" id="qopts"></div>
+      </div>
+      <div id="over" class="over" hidden>
+        <div class="ocard">
+          <h2 id="otitle"></h2>
+          <div id="obody"></div>
+          <p class="stats" id="ostats"></p>
+          <div class="acts">
+            <button type="button" class="go" id="again">Try again</button>
+            <button type="button" class="btn" id="edit">Change my files</button>
+          </div>
+        </div>
+      </div>
+      <div id="hintToast" class="hint-toast" hidden>Not enough coins! You need 3 🪙</div>
+    </section>
+  </main>
+  <script type="module" src="script.js"></script>
+</body>
+</html>
